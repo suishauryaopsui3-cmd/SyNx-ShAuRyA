@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Synk Shaurya - Catch The Star</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:#050505;
+    color:white;
+    overflow:hidden;
+}
+
+header{
+    height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 25px;
+    background:rgba(20,20,20,.9);
+    border-bottom:1px solid #333;
+}
+
+.logo{
+    font-size:22px;
+    font-weight:bold;
+}
+
+.logo span{
+    color:#8b5cf6;
+}
+
+.high{
+    color:#aaa;
+}
+
+#highScore{
+    color:#facc15;
+    font-weight:bold;
+}
+
+/* Start Screen */
+
+.startScreen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#08001c,#020617);
+    z-index:10;
+}
+
+.box{
+    width:90%;
+    max-width:500px;
+    text-align:center;
+    padding:40px 25px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:25px;
+    box-shadow:0 0 50px rgba(139,92,246,.2);
+}
+
+.box h1{
+    font-size:48px;
+    margin-bottom:15px;
+    background:linear-gradient(90deg,#a78bfa,#22d3ee);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.box p{
+    color:#aaa;
+    line-height:1.6;
+    margin-bottom:25px;
+}
+
+button{
+    border:0;
+    cursor:pointer;
+    padding:14px 30px;
+    border-radius:30px;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    background:linear-gradient(90deg,#7c3aed,#06b6d4);
+    transition:.25s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* Game */
+
+.gameInfo{
+    height:70px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:50px;
+    font-size:18px;
+    background:#090909;
+}
+
+.gameInfo span{
+    color:#a78bfa;
+    font-weight:bold;
+}
+
+#gameArea{
+    position:relative;
+    width:100%;
+    height:calc(100vh - 140px);
+    background:
+        radial-gradient(circle at 50% 50%,#171129,#030303 70%);
+    overflow:hidden;
+}
+
+/* Star */
+
+#star{
+    position:absolute;
+    width:65px;
+    height:65px;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-size:45px;
+    cursor:pointer;
+    user-select:none;
+    filter:drop-shadow(0 0 15px #facc15);
+    animation:pop .15s ease-out;
+}
+
+@keyframes pop{
+    from{
+        transform:scale(.4);
+    }
+    to{
+        transform:scale(1);
+    }
+}
+
+/* Game Over */
+
+.gameOver{
+    position:fixed;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,.8);
+    z-index:20;
+}
+
+.result{
+    text-align:center;
+    padding:40px;
+    width:90%;
+    max-width:420px;
+    border-radius:25px;
+    background:#111;
+    border:1px solid #333;
+}
+
+.result h2{
+    font-size:40px;
+    margin-bottom:15px;
+}
+
+.result p{
+    color:#aaa;
+    margin:10px;
+}
+
+.finalScore{
+    color:#facc15;
+    font-size:45px;
+    font-weight:bold;
+}
+
+/* Mobile */
+
+@media(max-width:600px){
+
+    .box h1{
+        font-size:38px;
+    }
+
+    .gameInfo{
+        gap:25px;
+        font-size:16px;
+    }
+
+    #star{
+        width:55px;
+        height:55px;
+        font-size:38px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        Synk <span>Shaurya</span>
+    </div>
+
+    <div class="high">
+        🏆 High Score:
+        <span id="highScore">0</span>
+    </div>
+</header>
+
+
+<!-- START SCREEN -->
+
+<div class="startScreen" id="startScreen">
+
+    <div class="box">
+
+        <h1>⭐ Catch The Star</h1>
+
+        <p>
+            Tap the ⭐ as many times as you can
+            before the 30-second timer ends!
+        </p>
+
+        <button onclick="startGame()">
+            🎮 START GAME
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- GAME INFORMATION -->
+
+<div class="gameInfo">
+
+    <div>
+        Score:
+        <span id="score">0</span>
+    </div>
+
+    <div>
+        Time:
+        <span id="time">30</span>s
+    </div>
+
+</div>
+
+
+<!-- GAME AREA -->
+
+<div id="gameArea">
+
+    <div id="star">⭐</div>
+
+</div>
+
+
+<!-- GAME OVER -->
+
+<div class="gameOver" id="gameOver">
+
+    <div class="result">
+
+        <h2>🎉 Game Over!</h2>
+
+        <p>Your Score</p>
+
+        <div class="finalScore" id="finalScore">
+            0
+        </div>
+
+        <p id="message"></p>
+
+        <br>
+
+        <button onclick="startGame()">
+            🔄 Play Again
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+let score = 0;
+let time = 30;
+let timer;
+let playing = false;
+
+let highScore =
+    localStorage.getItem("synkHighScore") || 0;
+
+document.getElementById("highScore").textContent =
+    highScore;
+
+const star = document.getElementById("star");
+const gameArea = document.getElementById("gameArea");
+
+function startGame(){
+
+    score = 0;
+    time = 30;
+    playing = true;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("time").textContent = time;
+
+    document.getElementById("startScreen").style.display =
+        "none";
+
+    document.getElementById("gameOver").style.display =
+        "none";
+
+    star.style.display = "flex";
+
+    moveStar();
+
+    clearInterval(timer);
+
+    timer = setInterval(function(){
+
+        time--;
+
+        document.getElementById("time").textContent =
+            time;
+
+        if(time <= 0){
+            endGame();
+        }
+
+    },1000);
+}
+
+
+function moveStar(){
+
+    if(!playing) return;
+
+    const areaWidth = gameArea.clientWidth;
+    const areaHeight = gameArea.clientHeight;
+
+    const starSize = 65;
+
+    const x =
+        Math.random() *
+        Math.max(1,areaWidth - starSize);
+
+    const y =
+        Math.random() *
+        Math.max(1,areaHeight - starSize);
+
+    star.style.left = x + "px";
+    star.style.top = y + "px";
+
+    star.style.animation = "none";
+
+    void star.offsetWidth;
+
+    star.style.animation = "pop .15s ease-out";
+}
+
+
+star.addEventListener("click",function(){
+
+    if(!playing) return;
+
+    score++;
+
+    document.getElementById("score").textContent =
+        score;
+
+    moveStar();
+
+});
+
+
+function endGame(){
+
+    playing = false;
+
+    clearInterval(timer);
+
+    star.style.display = "none";
+
+    document.getElementById("finalScore").textContent =
+        score;
+
+    let message = "";
+
+    if(score >= 30){
+        message = "🔥 Amazing! You are a Star Hunter!";
+    }
+    else if(score >= 20){
+        message = "⚡ Great job! Very fast!";
+    }
+    else if(score >= 10){
+        message = "👏 Nice score! Try again!";
+    }
+    else{
+        message = "💪 Keep practicing!";
+    }
+
+    document.getElementById("message").textContent =
+        message;
+
+    if(score > highScore){
+
+        highScore = score;
+
+        localStorage.setItem(
+            "synkHighScore",
+            highScore
+        );
+
+        document.getElementById("highScore").textContent =
+            highScore;
+    }
+
+    document.getElementById("gameOver").style.display =
+        "flex";
+}
+
+</script>
+
+</body>
+  </html>
